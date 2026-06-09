@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kvadratické Rovnice: Detektivní Výpočet</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .equation-ui {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .step {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 10px;
+            margin-top: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+        }
+
+        .meme-text {
+            font-style: italic;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📐 Kvadratický Detektiv</h1>
+    <div class="subtitle">Zadej koeficienty a odhal tajemství rovnice!</div>
+
+    <div class="equation-ui">
+        <input type="number" id="a" value="1"> $x^2$ +
+        <input type="number" id="b" value="-5"> $x$ +
+        <input type="number" id="c" value="6"> = 0
+    </div>
+
+    <button onclick="vypocitejRovnici()">Vyřešit záhadu!</button>
+
+    <div id="result" class="result-box">
+        <h3 id="result-title">Výsledek:</h3>
+        <div id="meme" class="meme-text"></div>
+        <div id="steps"></div>
+    </div>
+</div>
+
+<script>
+function vypocitejRovnici() {
+    // Načtení hodnot z inputů
+    const a = parseFloat(document.getElementById('a').value);
+    const b = parseFloat(document.getElementById('b').value);
+    const c = parseFloat(document.getElementById('c').value);
+    
+    const resultBox = document.getElementById('result');
+    const resultTitle = document.getElementById('result-title');
+    const meme = document.getElementById('meme');
+    const steps = document.getElementById('steps');
+
+    // Kontrola, zda jde vůbec o kvadratickou rovnici
+    if (a === 0) {
+        resultBox.style.display = "block";
+        resultBox.style.background = "#fee2e2";
+        resultTitle.style.color = "var(--danger)";
+        resultTitle.innerText = "Pozor! Detektivní chyba!";
+        meme.innerText = "Když a = 0, není to kvadratická rovnice, ale lineární nuda! 🥱";
+        steps.innerHTML = `Lineární rovnice ${b}x + ${c} = 0 má řešení x = ${-c/b}`;
+        return;
+    }
+
+    // Výpočet diskriminantu D = b^2 - 4ac
+    const D = (b * b) - (4 * a * c);
+    
+    resultBox.style.display = "block";
+    steps.innerHTML = ""; // Vyčištění starého postupu
+
+    // Generování textu postupu
+    let postup = `<div class="step"><strong>Krok 1: Diskriminant (D)</strong><br>D = b² - 4ac<br>D = (${b})² - 4 · ${a} · ${c}<br><strong>D = ${D}</strong></div>`;
+
+    if (D > 0) {
+        // Dva kořeny
+        const x1 = (-b + Math.sqrt(D)) / (2 * a);
+        const x2 = (-b - Math.sqrt(D)) / (2 * a);
+
+        resultBox.style.background = "#d1fae5";
+        resultTitle.style.color = "var(--success)";
+        resultTitle.innerText = "Našli jsme 2 reálné kořeny! 🎉";
+        meme.innerText = "Diskriminant je kladný, graf protíná osu x dvakrát. Double win!";
+        
+        postup += `<div class="step"><strong>Krok 2: Výpočet x₁ a x₂</strong><br>
+                   x = (-b ± √D) / 2a<br>
+                   x₁ = (${-b} + ${Math.sqrt(D).toFixed(2)}) / ${2*a} = <strong>${x1.toFixed(2)}</strong><br>
+                   x₂ = (${-b} - ${Math.sqrt(D).toFixed(2)}) / ${2*a} = <strong>${x2.toFixed(2)}</strong></div>`;
+
+    } else if (D === 0) {
+        // Jeden kořen
+        const x = -b / (2 * a);
+
+        resultBox.style.background = "#fef3c7";
+        resultTitle.style.color = "var(--warning)";
+        resultTitle.innerText = "Máme přesně 1 dvojnásobný kořen! 🎯";
+        meme.innerText = "Parabola se osy x jen jemně dotýká svým vrcholem. Perfektní trefa!";
+        
+        postup += `<div class="step"><strong>Krok 2: Výpočet x</strong><br>
+                   x = -b / 2a<br>
+                   x = ${-b} / ${2*a} = <strong>${x.toFixed(2)}</strong></div>`;
+
+    } else {
+        // Žádný reálný kořen
+        resultBox.style.background = "#fee2e2";
+        resultTitle.style.color = "var(--danger)";
+        resultTitle.innerText = "V reálných číslech neexistuje řešení! 👻";
+        meme.innerText = "Diskriminant je záporný. Parabola si létá někde v oblacích a osu x ignoruje.";
+        
+        postup += `<div class="step">Záporné číslo pod odmocninou v reálných číslech nespočítáme. Pokud chceš výsledek, musíme utéct do komplexních čísel s jednotkou 'i'! 🧠</div>`;
+    }
+
+    steps.innerHTML = postup;
+}
+</script>
+
+</body>
+</html>
